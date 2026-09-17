@@ -15,19 +15,22 @@ base_dir = os.path.dirname(os.path.abspath(__file__))
 print(base_dir)
 data_yaml = os.path.join(base_dir, "dataset", "combined", "data.yaml")
 print(data_yaml)
-model = YOLO(os.path.join(base_dir, "models", "yolov8n.pt"))
+model = YOLO("yolov8s.pt")
 
 model.train(
-    data=data_yaml,   #YAML file
-    epochs=5,
-    imgsz=320,
-    batch=8,
-    fraction=0.25,
+    data=data_yaml,
+    epochs=100,
+    imgsz=640,
+    batch=4,
+    fraction=1.0,
     device=device,
     workers=0,
     project=os.path.join(base_dir, "models"),
-    name="safety_model_combined",
-    pretrained=True
+    name="safety_model_strong",
+    pretrained=True,
+    patience=25,
+    cos_lr=True,
+    plots=True,
 )
 
 print("Training finished.")
