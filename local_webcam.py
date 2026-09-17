@@ -17,7 +17,8 @@ CONFIDENCE_THRESHOLD = 0.65
 CLASS_CONFIDENCE_THRESHOLDS = {
     "helmet": 0.80,
 }
-VIOLATION_COOLDOWN_SECONDS = 5
+# Intervalo minimo entre registros do mesmo tipo de EPI.
+VIOLATION_COOLDOWN_SECONDS = 30
 VIOLATION_CLASSES = {
     "no-helmet": "capacete",
     "no-vest": "colete",
@@ -26,7 +27,16 @@ VIOLATION_CLASSES = {
     "no-boots": "botas",
 }
 PRESENT_CLASSES = {"helmet", "vest", "gloves", "goggles", "boots"}
+PRESENT_LABELS = {
+    "helmet": "capacete",
+    "vest": "colete",
+    "gloves": "luvas",
+    "goggles": "oculos",
+    "boots": "botas",
+}
 OUTPUT_DIR = BASE_DIR / "outputs" / "violations"
+MISSING_EPI_DIR = OUTPUT_DIR / "sem_epi"
+PRESENT_EPI_DIR = OUTPUT_DIR / "com_epi"
 VIOLATION_LOG = OUTPUT_DIR / "violation_log.txt"
 
 
@@ -47,6 +57,8 @@ def main():
     ppe_model = YOLO(str(MODEL_PATH))
     person_model = YOLO(str(PERSON_MODEL_PATH))
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    MISSING_EPI_DIR.mkdir(parents=True, exist_ok=True)
+    PRESENT_EPI_DIR.mkdir(parents=True, exist_ok=True)
     camera = cv2.VideoCapture(0)
     if not camera.isOpened():
         raise RuntimeError("Nao foi possivel abrir a webcam.")
@@ -57,6 +69,7 @@ def main():
     last_person_result = None
     frame_number = 0
     last_logged = {}
+    last_present_logged = {}
 
     try:
         while True:
@@ -98,6 +111,7 @@ def main():
                     person_boxes.append(tuple(map(int, box.xyxy[0].tolist())))
 
             detected_violations = set()
+            detected_present = set()
             for person_box in person_boxes:
                 person_violations = set()
                 person_present = set()
@@ -125,6 +139,7 @@ def main():
                     )
 
                 detected_violations.update(person_violations)
+                detected_present.update(person_present)
                 px1, py1, px2, py2 = person_box
                 person_color = (0, 0, 255) if person_violations else (0, 220, 0)
                 person_status = (
@@ -167,7 +182,7 @@ def main():
                 timestamp = now.strftime("%Y-%m-%d %H:%M:%S")
                 file_timestamp = now.strftime("%Y%m%d_%H%M%S")
                 item = VIOLATION_CLASSES[label]
-                image_path = OUTPUT_DIR / f"PPE_{label}_{file_timestamp}.jpg"
+                image_path = MISSING_EPI_DIR / f"PPE_{label}_{file_timestamp}.jpg"
                 log_text = f"Item ausente: {item} | Data e horario: {timestamp}\n"
 
                 cv2.imwrite(str(image_path), frame)
@@ -177,6 +192,25 @@ def main():
                 print(f"Violacao registrada: {log_text.strip()}")
                 print(f"Imagem salva em: {image_path}")
                 last_logged[label] = now
+
+            for label in detected_present:
+                last_time = last_present_logged.get(label)
+                if last_time and (now - last_time).total_seconds() < VIOLATION_COOLDOWN_SECONDS:
+                    continue
+
+                timestamp = now.strftime("%Y-%m-%d %H:%M:%S")
+                file_timestamp = now.strftime("%Y%m%d_%H%M%S")
+                item = PRESENT_LABELS[label]
+                image_path = PRESENT_EPI_DIR / f"PPE_present_{label}_{file_timestamp}.jpg"
+                log_text = f"EPI em uso: {item} | Data e horario: {timestamp}\n"
+
+                cv2.imwrite(str(image_path), frame)
+                with VIOLATION_LOG.open("a", encoding="utf-8") as log:
+                    log.write(log_text)
+
+                print(f"EPI em uso registrado: {log_text.strip()}")
+                print(f"Imagem salva em: {image_path}")
+                last_present_logged[label] = now
 
             cv2.imshow("PPE - modelo local", frame)
             frame_number += 1
