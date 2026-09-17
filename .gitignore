@@ -9,6 +9,7 @@
 
 # Ignore outputs
 output/
+outputs/
 
 # Python cache
 __pycache__/

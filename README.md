@@ -79,24 +79,29 @@ O programa detecta pessoas e classes de EPI, incluindo:
 
 ## Registros e imagens
 
-O arquivo abaixo recebe registros de EPIs presentes e ausentes:
+O arquivo abaixo recebe registros de eventos com os EPIs presentes e ausentes de cada pessoa:
 
 ```text
 outputs/violations/violation_log.txt
 ```
 
-As imagens sao separadas em:
+Quando pelo menos uma pessoa esta sem EPI, o sistema salva uma unica foto anotada em `outputs/violations/eventos/`. Essa foto contem todas as pessoas detectadas no momento, com suas caixas, IDs e status. O log referencia a mesma foto para todas as pessoas do evento:
 
-- `outputs/violations/com_epi/`: EPI detectado em uso.
-- `outputs/violations/sem_epi/`: EPI ausente.
+```text
+Evento: 20260917_143000 | Foto: eventos/evento_20260917_143000.jpg
+ID da pessoa: 1 | Status: EPI completo/parcial detectado | EPI em uso: capacete, colete | EPI ausente: nenhum | Data e horario: 2026-09-17 14:30:00
+ID da pessoa: 2 | Status: EPI incompleto | EPI em uso: capacete | EPI ausente: luvas | Data e horario: 2026-09-17 14:30:00
+```
 
-O intervalo minimo entre registros do mesmo tipo de EPI e de 30 segundos. Esse valor pode ser alterado em `local_webcam.py`:
+O ID acompanha a pessoa enquanto ela permanece visivel durante a execucao usando o rastreador ByteTrack do YOLO. O arquivo de imagem e compartilhado por todas as linhas do mesmo evento, evitando duplicacao.
+
+O intervalo minimo entre registros da mesma pessoa e de 30 segundos. Esse valor pode ser alterado em `local_webcam.py`:
 
 ```python
 VIOLATION_COOLDOWN_SECONDS = 30
 ```
 
-Cada registro inclui o tipo de EPI e a data/hora da deteccao. O terminal tambem informa quando uma imagem foi salva.
+Cada evento inclui os EPIs em uso, os EPIs ausentes, a data/hora e a foto de evidencia. O terminal tambem informa quando a imagem foi salva.
 
 ## Observacoes
 

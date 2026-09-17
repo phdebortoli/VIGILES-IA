@@ -11,13 +11,14 @@ from datetime import datetime
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "models" / "safety_model_combined-3" / "weights" / "best.pt"
 PERSON_MODEL_PATH = BASE_DIR / "models" / "yolov8n.pt"
-INFERENCE_SIZE = 320
-FRAME_SKIP = 3
+# Valores menores mantem a webcam responsiva em computadores sem GPU.
+INFERENCE_SIZE = 224
+FRAME_SKIP = 10
 CONFIDENCE_THRESHOLD = 0.65
 CLASS_CONFIDENCE_THRESHOLDS = {
     "helmet": 0.80,
 }
-# Intervalo minimo entre registros do mesmo tipo de EPI.
+# Intervalo minimo entre registros da mesma pessoa.
 VIOLATION_COOLDOWN_SECONDS = 30
 VIOLATION_CLASSES = {
     "no-helmet": "capacete",
@@ -35,8 +36,7 @@ PRESENT_LABELS = {
     "boots": "botas",
 }
 OUTPUT_DIR = BASE_DIR / "outputs" / "violations"
-MISSING_EPI_DIR = OUTPUT_DIR / "sem_epi"
-PRESENT_EPI_DIR = OUTPUT_DIR / "com_epi"
+EVENTS_DIR = OUTPUT_DIR / "eventos"
 VIOLATION_LOG = OUTPUT_DIR / "violation_log.txt"
 
 
@@ -57,8 +57,7 @@ def main():
     ppe_model = YOLO(str(MODEL_PATH))
     person_model = YOLO(str(PERSON_MODEL_PATH))
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    MISSING_EPI_DIR.mkdir(parents=True, exist_ok=True)
-    PRESENT_EPI_DIR.mkdir(parents=True, exist_ok=True)
+    EVENTS_DIR.mkdir(parents=True, exist_ok=True)
     camera = cv2.VideoCapture(0)
     if not camera.isOpened():
         raise RuntimeError("Nao foi possivel abrir a webcam.")
@@ -68,8 +67,7 @@ def main():
     last_result = None
     last_person_result = None
     frame_number = 0
-    last_logged = {}
-    last_present_logged = {}
+    last_event_logged = None
 
     try:
         while True:
@@ -85,11 +83,13 @@ def main():
                     conf=CONFIDENCE_THRESHOLD,
                     verbose=False,
                 )[0]
-                last_person_result = person_model.predict(
+                last_person_result = person_model.track(
                     frame,
                     imgsz=INFERENCE_SIZE,
                     conf=CONFIDENCE_THRESHOLD,
                     classes=[0],
+                    persist=True,
+                    tracker="bytetrack.yaml",
                     verbose=False,
                 )[0]
 
@@ -106,13 +106,18 @@ def main():
                         continue
                     ppe_detections.append(([x1, y1, x2, y2], label, confidence))
 
+            tracked_persons = []
             if last_person_result is not None and last_person_result.boxes is not None:
                 for box in last_person_result.boxes:
-                    person_boxes.append(tuple(map(int, box.xyxy[0].tolist())))
+                    person_box = tuple(map(int, box.xyxy[0].tolist()))
+                    person_boxes.append(person_box)
+                    if box.id is None:
+                        continue
+                    track_id = int(box.id[0])
+                    tracked_persons.append((track_id, person_box))
 
-            detected_violations = set()
-            detected_present = set()
-            for person_box in person_boxes:
+            person_states = {}
+            for track_id, person_box in tracked_persons:
                 person_violations = set()
                 person_present = set()
                 for object_box, label, confidence in ppe_detections:
@@ -138,8 +143,7 @@ def main():
                         2,
                     )
 
-                detected_violations.update(person_violations)
-                detected_present.update(person_present)
+                person_states[track_id] = (person_violations, person_present)
                 px1, py1, px2, py2 = person_box
                 person_color = (0, 0, 255) if person_violations else (0, 220, 0)
                 person_status = (
@@ -174,48 +178,52 @@ def main():
                 )
 
             now = datetime.now()
-            for label in detected_violations:
-                last_time = last_logged.get(label)
-                if last_time and (now - last_time).total_seconds() < VIOLATION_COOLDOWN_SECONDS:
-                    continue
-
+            has_violation = any(
+                person_violations for person_violations, _ in person_states.values()
+            )
+            if has_violation and (
+                last_event_logged is None
+                or (now - last_event_logged).total_seconds() >= VIOLATION_COOLDOWN_SECONDS
+            ):
                 timestamp = now.strftime("%Y-%m-%d %H:%M:%S")
                 file_timestamp = now.strftime("%Y%m%d_%H%M%S")
-                item = VIOLATION_CLASSES[label]
-                image_path = MISSING_EPI_DIR / f"PPE_{label}_{file_timestamp}.jpg"
-                log_text = f"Item ausente: {item} | Data e horario: {timestamp}\n"
+                event_image_path = EVENTS_DIR / f"evento_{file_timestamp}.jpg"
+                event_image_name = event_image_path.relative_to(OUTPUT_DIR).as_posix()
+                cv2.imwrite(str(event_image_path), frame)
 
-                cv2.imwrite(str(image_path), frame)
+                log_lines = [
+                    f"Evento: {file_timestamp} | Foto: {event_image_name}\n"
+                ]
+                for track_id, (person_violations, person_present) in person_states.items():
+                    present_items = [PRESENT_LABELS[label] for label in sorted(person_present)]
+                    missing_items = [VIOLATION_CLASSES[label] for label in sorted(person_violations)]
+                    present_text = ", ".join(present_items) if present_items else "nenhum"
+                    missing_text = ", ".join(missing_items) if missing_items else "nenhum"
+                    if person_violations:
+                        status_text = "EPI incompleto"
+                    elif person_present:
+                        status_text = "EPI completo/parcial detectado"
+                    else:
+                        status_text = "sem EPI confirmado"
+                    log_lines.append(
+                        f"ID da pessoa: {track_id} | Status: {status_text} | "
+                        f"EPI em uso: {present_text} | EPI ausente: {missing_text} | "
+                        f"Data e horario: {timestamp}\n"
+                    )
+
                 with VIOLATION_LOG.open("a", encoding="utf-8") as log:
-                    log.write(log_text)
+                    log.writelines(log_lines)
+                    log.write("\n")
 
-                print(f"Violacao registrada: {log_text.strip()}")
-                print(f"Imagem salva em: {image_path}")
-                last_logged[label] = now
-
-            for label in detected_present:
-                last_time = last_present_logged.get(label)
-                if last_time and (now - last_time).total_seconds() < VIOLATION_COOLDOWN_SECONDS:
-                    continue
-
-                timestamp = now.strftime("%Y-%m-%d %H:%M:%S")
-                file_timestamp = now.strftime("%Y%m%d_%H%M%S")
-                item = PRESENT_LABELS[label]
-                image_path = PRESENT_EPI_DIR / f"PPE_present_{label}_{file_timestamp}.jpg"
-                log_text = f"EPI em uso: {item} | Data e horario: {timestamp}\n"
-
-                cv2.imwrite(str(image_path), frame)
-                with VIOLATION_LOG.open("a", encoding="utf-8") as log:
-                    log.write(log_text)
-
-                print(f"EPI em uso registrado: {log_text.strip()}")
-                print(f"Imagem salva em: {image_path}")
-                last_present_logged[label] = now
+                print(f"Evento registrado: foto salva em {event_image_path}")
+                last_event_logged = now
 
             cv2.imshow("PPE - modelo local", frame)
             frame_number += 1
             if cv2.waitKey(1) & 0xFF == 27:
                 break
+    except KeyboardInterrupt:
+        print("Execucao interrompida pelo usuario.")
     finally:
         camera.release()
         cv2.destroyAllWindows()
