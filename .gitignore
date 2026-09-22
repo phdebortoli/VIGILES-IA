@@ -1,11 +1,24 @@
 # Ignore YOLO weights
 *.pt
+!models/yolov8n.pt
+!models/safety_model_combined-3/weights/best.pt
 
-# Ignore videos
-*.mp4
+# YOLO training artifacts
+models/*/args.yaml
+models/*/results.csv
+models/*/*.csv
+models/*/*.png
+models/*/*.jpg
 
 # Ignore logs
 *.txt
+*.log
+!requirements.txt
+
+# Local secrets
+.env
+.env.*
+!.env.example
 
 # Keep YOLO dataset annotations
 !dataset/**/labels/
@@ -17,3 +30,16 @@ outputs/
 
 # Python cache
 __pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Operating system files
+.DS_Store
+Thumbs.db

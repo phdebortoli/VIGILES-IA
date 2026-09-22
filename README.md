@@ -21,7 +21,8 @@ O treinamento atual esta configurado para usar CPU quando nenhuma GPU CUDA estiv
 - `prepare_dataset.py`: combina os datasets de EPI e de ausencia de capacete/colete.
 - `roboflow_api.py`: executa inferencia usando a API do Roboflow.
 - `dataset/combined/`: dataset usado pelo treinamento.
-- `models/yolov8n.pt`: modelo base pre-treinado.
+- `models/yolov8n.pt`: modelo base pre-treinado para localizar pessoas.
+- `models/safety_model_combined-3/weights/best.pt`: modelo de EPI usado pela webcam.
 - `outputs/violations/`: logs e imagens geradas pela deteccao.
 
 ## Preparar o dataset
@@ -56,13 +57,19 @@ models/safety_model_strong/weights/best.pt
 
 ### Usar o modelo treinado
 
-Depois do treinamento, atualize `MODEL_PATH` em `local_webcam.py` para:
+Depois do treinamento, altere `MODEL_PATH` em `local_webcam.py` para:
 
 ```python
 MODEL_PATH = BASE_DIR / "models" / "safety_model_strong" / "weights" / "best.pt"
 ```
 
 Isso garante que a webcam use o novo modelo, em vez do modelo anterior.
+
+O modelo atualmente versionado e usado pela webcam esta em:
+
+```text
+models/safety_model_combined-3/weights/best.pt
+```
 
 ## Rodar pela webcam
 
@@ -108,4 +115,3 @@ Cada evento inclui os EPIs em uso, os EPIs ausentes, a data/hora e a foto de evi
 - O modelo precisa estar treinado antes de executar a webcam.
 - A webcam principal normalmente usa o indice `0` em `cv2.VideoCapture(0)`.
 - O desempenho pode ser menor em CPU, principalmente durante o treinamento com resolucao 640.
-- O arquivo `main.py` e um fluxo separado para analise de video e nao e necessario para executar `local_webcam.py`.

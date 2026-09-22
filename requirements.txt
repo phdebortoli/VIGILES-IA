@@ -1,0 +1,5 @@
+opencv-python==4.8.0.76
+numpy==1.26.4
+ultralytics==8.0.173
+torch==2.0.1
+inference-sdk>=0.9.0
