@@ -7,6 +7,10 @@
 # Ignore logs
 *.txt
 
+# Keep YOLO dataset annotations
+!dataset/**/labels/
+!dataset/**/labels/*.txt
+
 # Ignore outputs
 output/
 outputs/
