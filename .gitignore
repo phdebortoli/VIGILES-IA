@@ -2,6 +2,7 @@
 *.pt
 !models/yolov8n.pt
 !models/safety_model_combined-3/weights/best.pt
+!models/safety_model_strong/weights/best.pt
 
 # YOLO training artifacts
 models/*/args.yaml

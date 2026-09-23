@@ -9,7 +9,11 @@ from datetime import datetime
 
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "models" / "safety_model_combined-3" / "weights" / "best.pt"
+#modelo inicial
+#MODEL_PATH = BASE_DIR / "models" / "safety_model_combined-3" / "weights" / "best.pt"
+
+#Modelo treinado mais recente
+MODEL_PATH = BASE_DIR / "models" / "safety_model_combined" / "weights" / "best.pt"
 PERSON_MODEL_PATH = BASE_DIR / "models" / "yolov8n.pt"
 # Valores menores mantem a webcam responsiva em computadores sem GPU.
 INFERENCE_SIZE = 224
