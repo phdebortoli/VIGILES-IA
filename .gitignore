@@ -1,46 +1,93 @@
-# Ignore YOLO weights
+# ==================================================
+# Python
+# ==================================================
+
+__pycache__/
+*.py[cod]
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+
+# ==================================================
+# Jupyter
+# ==================================================
+
+.ipynb_checkpoints/
+
+
+# ==================================================
+# Environment / secrets
+# ==================================================
+
+.env
+.env.*
+!.env.example
+
+
+# ==================================================
+# Operating system
+# ==================================================
+
+.DS_Store
+Thumbs.db
+
+
+# ==================================================
+# Logs
+# ==================================================
+
+*.log
+
+
+# ==================================================
+# YOLO / Machine Learning models
+# ==================================================
+
+# Ignore trained model formats by default
 *.pt
+*.pth
+*.onnx
+
+# Keep specific baseline models already used by the project
 !models/yolov8n.pt
 !models/safety_model_combined-3/weights/best.pt
 !models/safety_model_strong/weights/best.pt
 
+
+# ==================================================
 # YOLO training artifacts
+# ==================================================
+
 models/*/args.yaml
 models/*/results.csv
 models/*/*.csv
 models/*/*.png
 models/*/*.jpg
 
-# Ignore logs
-*.txt
-*.log
-!requirements.txt
 
-# Local secrets
-.env
-.env.*
-!.env.example
+# ==================================================
+# Generated outputs
+# ==================================================
 
-# Keep YOLO dataset annotations
-!dataset/**/labels/
-!dataset/**/labels/*.txt
-
-# Ignore outputs
 output/
 outputs/
 
-# Python cache
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
 
-# Python virtual environments
-.venv/
-venv/
-env/
+# ==================================================
+# Datasets
+# ==================================================
 
-# Operating system files
-.DS_Store
-Thumbs.db
+# New dataset structure
+data/raw/
+data/processed/
+
+# Keep annotations from the legacy dataset
+!dataset/**/labels/
+!dataset/**/labels/*.txt
