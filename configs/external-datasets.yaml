@@ -1,0 +1,73 @@
+datasets:
+
+  - id: site-safety-deficiency
+    name: Site Safety Deficiency
+    workspace: s-workspace-fv4at
+    project: site-safety-deficiency-v1
+    version: 10
+    format: yolov8
+    enabled: true
+
+  - id: height-safety-monitoring
+    name: Height Safety Monitoring
+    workspace: onekode3
+    project: height-safety-monitoring
+    version: 1
+    format: yolov8
+    enabled: true
+
+  - id: construction-site-safety
+    name: Construction Site Safety
+    workspace: roboflow-universe-projects
+    project: construction-site-safety
+    version: 30
+    format: yolov8
+    enabled: true
+
+  - id: eye-protection
+    name: Eye Protection
+    workspace: roboflow-universe-projects
+    project: eye-protection
+    version: 7
+    format: yolov8
+    enabled: true
+
+  - id: safety-gloves
+    name: Safety Gloves
+    workspace: roboflow-universe-projects
+    project: safety-gloves-xbnf8
+    version: 5
+    format: yolov8
+    enabled: true
+
+  - id: safety-vests
+    name: Safety Vests Detection
+    workspace: lees-workspace-j3yhh
+    project: safety-vests-detection-nbseo
+    version: 1
+    format: yolov8
+    enabled: true
+
+  - id: safety-harness
+    name: Safety Harness
+    workspace: fypcv
+    project: safety-harness-iess4
+    version: 1
+    format: yolov8
+    enabled: true
+
+  - id: hard-hats
+    name: Hard Hats
+    workspace: roboflow-universe-projects
+    project: hard-hats-fhbh5
+    version: 6
+    format: yolov8
+    enabled: true
+
+  - id: ppe-combined
+    name: Personal Protective Equipment Combined Model
+    workspace: roboflow-universe-projects
+    project: personal-protective-equipment-combined-model
+    version: 8
+    format: yolov8
+    enabled: true

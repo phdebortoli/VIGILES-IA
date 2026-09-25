@@ -1,5 +1,7 @@
 # VIGILES-IA
 
+> **Contexto histórico:** este documento preserva a proposta inicial do projeto. As orientações atuais para agentes estão em `AGENTS.md` e `docs/project/agent-protocol.md`; o estado atual está em `docs/project/current-state.md`.
+
 ## Objetivo do projeto
 
 Desenvolver um sistema de visão computacional para monitoramento de segurança do trabalho, inicialmente focado na identificação do uso de Equipamentos de Proteção Individual (EPIs).

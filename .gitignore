@@ -84,10 +84,16 @@ outputs/
 # Datasets
 # ==================================================
 
-# New dataset structure
+# Downloaded and generated datasets stay local; sources are listed in configs/
+data/external/
 data/raw/
 data/processed/
 
-# Keep annotations from the legacy dataset
-!dataset/**/labels/
-!dataset/**/labels/*.txt
+# Legacy baseline: keep data.yaml, ignore images, annotations and caches
+dataset/**/images/
+dataset/**/labels/
+dataset/**/*.cache
+
+
+# Ultralytics outputs
+runs/

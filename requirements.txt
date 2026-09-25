@@ -1,5 +1,20 @@
-opencv-python==4.8.0.76
-numpy==1.26.4
-ultralytics==8.0.173
-torch==2.0.1
+# Ambiente local validado: Windows e Python 3.12
+# Para GPU NVIDIA, instalar a build CUDA do PyTorch conforme o README.
+numpy==2.3.5
+opencv-python==5.0.0.93
+torch==2.14.0
+torchvision==0.29.0
+ultralytics==8.4.161
+
+# Download e configuração dos datasets externos
+roboflow==1.5.1
+python-dotenv==1.2.3
+PyYAML==6.0.3
+
+# Análise em notebooks
+pandas==3.0.6
+jupyterlab==4.6.4
+ipykernel==7.3.0
+
+# Cliente usado por roboflow_api.py; ainda não instalado na .venv atual
 inference-sdk>=0.9.0
