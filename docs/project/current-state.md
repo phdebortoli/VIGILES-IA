@@ -2,11 +2,11 @@
 
 ## Fase atual
 
-Inventário, qualidade e duplicações exatas auditados; labels vazias, imagens semelhantes, semântica de classes e curadoria pendentes.
+Notebooks de auditoria 01–06 executados; revisão manual, definição de classes e curadoria do dataset pendentes.
 
 ## Objetivo atual
 
-Concluir a revisão de labels vazias, imagens semelhantes e classes de origem; depois planejar uma nova versão de dataset sem vazamento entre splits, antes de qualquer novo treinamento.
+Transformar os candidatos encontrados em decisões documentadas de anotação, classes e agrupamento; depois planejar uma nova versão de dataset sem vazamento entre splits, antes de qualquer novo treinamento.
 
 ## Ambiente de desenvolvimento
 
@@ -66,7 +66,9 @@ Os nove datasets declarados em `configs/external-datasets.yaml` estão presentes
 
 Os notebooks `notebooks/01_dataset_audit.ipynb`, `notebooks/02_dataset_quality_audit.ipynb` e `notebooks/03_duplicate_conflict_review.ipynb` foram executados e salvos sem erros. Nos 12 diretórios de dataset há 148.324 imagens decodificadas, sem arquivos ilegíveis ou linhas de label rejeitadas pelo validador. Foram encontrados 1.472 grupos únicos de imagens idênticas entre splits do mesmo dataset, principalmente em `ppe-combined` (1.440). Há 29.141 grupos compartilhados por datasets externos. O notebook 03 contabilizou 1.502 grupos por dataset com imagem idêntica entre splits: 1.440 em `ppe-combined`, 30 em `helmet_vest`, 30 cópias derivadas em `combined` e dois em `safety-harness`. Em `ppe-combined`, 1.408 grupos têm conjuntos de classes diferentes nas labels. Foram levantadas 8.068 pistas adicionais por nome de origem entre splits, ainda sem confirmação visual. Consulte `docs/artifacts/2026-09-25-auditoria-qualidade-datasets.md` e `docs/artifacts/2026-09-25-revisao-conflitos-splits.md` para métodos, exemplos e limitações.
 
-O `.gitignore` impede novas inclusões desses downloads. Os dados do baseline já rastreados pelo Git permanecem no índice; sua retirada depende de um meio reproduzível de obtê-los em uma nova cópia do projeto. A configuração das fontes e o script de download passam a ser versionados neste conjunto de mudanças. Consulte `docs/dataset/dataset-overview.md`.
+Os notebooks 04–06 também foram executados e salvos: 2.046 labels vazias em 115.106 imagens externas; 44 amostras exibidas, sem decisões manuais registradas; 7.950 pares não idênticos priorizados por nome e dHash; 24.338 pares de nomes de frames vizinhos; 108 entradas dataset:classe, sendo 98 independentes ainda sem mapeamento. Consulte [[2026-09-25-validacao-complementar-datasets]] para métodos e limites.
+
+O `.gitignore` impede novas inclusões desses downloads. Os dados do baseline já rastreados pelo Git permanecem no índice; sua retirada depende de um meio reproduzível de obtê-los em uma nova cópia do projeto. A configuração das fontes e o script de download estão versionados no Git. Consulte `docs/dataset/dataset-overview.md`.
 
 ## Problemas conhecidos
 
@@ -78,14 +80,15 @@ Até o momento foram identificados os seguintes pontos que precisam de análise:
 - o modelo atual mistura classes de presença de EPI e ausência de EPI;
 - foram confirmadas imagens com bytes idênticos entre treino, validação e teste;
 - alguns exemplos de imagens idênticas em splits diferentes têm labels divergentes;
-- 2.046 labels vazias ainda precisam de inspeção amostral mais ampla;
+- 2.046 labels vazias foram contabilizadas; as 44 amostras exibidas ainda não receberam decisão manual;
+- 7.950 pares de imagens diferentes com dHash baixo entre splits precisam de confirmação e priorização;
 - o processo atual de treinamento ainda precisa ser tornado completamente reproduzível;
 - a avaliação dos modelos ainda precisa ser padronizada;
-- as classes dos nove datasets externos ainda precisam ser comparadas antes de qualquer combinação.
+- 108 entradas dataset:classe foram inventariadas; as 98 independentes ainda precisam de decisão de mapeamento.
 
 ## Próxima tarefa
 
-Executar e salvar, em ordem, `notebooks/04_empty_label_review.ipynb`, `notebooks/05_near_duplicate_review.ipynb` e `notebooks/06_class_mapping_review.ipynb`. Depois, analisar os resultados, registrar decisões de classes e planejar uma nova versão do dataset com splits por grupos de origem. Não alterar os dados originais antes dessa decisão.
+Revisar manualmente as 44 amostras de labels vazias, priorizar e confirmar os pares semelhantes entre splits, definir as classes-alvo e preencher o mapeamento por fonte. Documentar as regras antes de criar uma nova versão do dataset; preservar os dados originais.
 
 ## Não fazer ainda
 

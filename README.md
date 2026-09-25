@@ -284,7 +284,7 @@ Contém os nove datasets externos, cada um com `data.yaml` e pastas `train`, `va
 
 ### `notebooks/`
 
-Notebooks Jupyter utilizados para análise, experimentação e validação. `03_duplicate_conflict_review.ipynb` aprofunda a inspeção de imagens idênticas entre splits, compara labels e exibe exemplos visuais. Sua execução foi analisada em `docs/artifacts/2026-09-25-revisao-conflitos-splits.md`. Os notebooks `04_empty_label_review.ipynb`, `05_near_duplicate_review.ipynb` e `06_class_mapping_review.ipynb` completam a revisão de labels vazias, possíveis versões da mesma imagem e classes de origem. Execute-os nessa ordem com o kernel Python (VIGILES-IA), salvando os resultados após cada etapa. Eles não alteram os datasets.
+Notebooks Jupyter utilizados para análise, experimentação e validação. `03_duplicate_conflict_review.ipynb` aprofunda a inspeção de imagens idênticas entre splits, compara labels e exibe exemplos visuais. Sua execução foi analisada em `docs/artifacts/2026-09-25-revisao-conflitos-splits.md`. Os notebooks `04_empty_label_review.ipynb`, `05_near_duplicate_review.ipynb` e `06_class_mapping_review.ipynb` completam a revisão de labels vazias, possíveis versões da mesma imagem e classes de origem. Os três foram executados e salvos em 2026-09-25; os resultados e limites estão em `docs/artifacts/2026-09-25-validacao-complementar-datasets.md`. Eles não alteram os datasets. A próxima etapa é registrar as decisões manuais de revisão e mapeamento antes de qualquer nova versão ou treinamento.
 
 ### `local_webcam.py`
 
